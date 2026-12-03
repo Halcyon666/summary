@@ -10,6 +10,10 @@ tags: [DSH, MCP, 数据库, 智能体]
 
 {/* truncate */}
 
+左半是在面板里要做的事，右半是有数据源之后、在对话里发生的事——这条链路是这个插件的全部主张。
+
+![从 DBeaver 连接到对话里拿到答案](https://raw.githubusercontent.com/halcyon6669/dsh-db-mcp/main/asset/usage-guide.zh.png)
+
 ## 一、省掉的那些准备动作
 
 插件的第一个设计和智能体无关，和「我懒」有关。
@@ -89,15 +93,17 @@ dsh plugin --profile web add dsh-db-mcp       # Web 端
 
 顺带说一个反向设计：在面板里松绑权限需要手输确认词，而且只有「人坐在终端前」的那条路径能跳过一次连接重试的冷却。智能体调用同样工具的路径拿不到这个权限——它能把一件事做对，但不能替你把闸门打开。
 
-## 六、3.0 里几个会让人「咦」的改动
+## 六、升级前值得先知道的几处
 
-如果你从 1.x 升上来，有三件事值得先知道：
+如果你从 1.x 升上来，下面这些会改变你（或你的脚本）看到的东西：
 
-1. **没有默认数据源了。** 配了多个源却不说用哪个，调用会被拒绝并让 AI 反过来问你；只有一条源时才可以省略。
-2. **`list_relations` 和 `describe_table.foreignKeys` 移除了。** 关系这件事统一由 `list_edges`（带状态、计数、代价）承担，避免两套真话。
-3. **`confirm_slow` 从布尔变成了列表。** 以前一个 `true` 是整个库的放行条，现在只放行明确点名的那些边。
+1. **2.0：没有默认数据源了。** 配了多个源却不说用哪个，调用会被拒绝并让 AI 反过来问你；只有一条源时才可以省略。老注册表里的 `isDefault` 标记会被忽略，而不是继续生效。
+2. **2.0：`list_relations` 和 `describe_table.foreignKeys` 移除了。** 关系这件事统一由 `list_edges`（带状态、计数、代价）承担，避免两套真话。
+3. **2.0：`confirm_slow` 从布尔变成了列表。** 以前一个 `true` 等于「整条路都放行」，现在只放行明确点名的那些边。
+4. **3.0：命令行收成了五个。** `add`、`list`、`edit`、`remove`、`test`、`import`、`allow-write`、`read-only`、`allow-ddl`、`audit` 全部去掉——这些事都在面板里做，规则只有一份。旧脚本调用它们会得到 `unknown command: <词>` 并以 2 退出，不写任何文件。
+5. **3.0：一个表名落在多个 schema 里时，现在会问而不是猜。** 读结构的四个工具会按「点名的 schema → 数据源固定的 schema → 目录里唯一的那一个」解析；两个 schema 都有就拒绝并列出候选。
 
-这些改动都写在 [CHANGELOG](https://github.com/halcyon6669/dsh-db-mcp/blob/main/CHANGELOG.md) 的 `Behavior changes` 一节里——升级前看一眼就够了。（本文对应 3.0 的主线状态；npm 上目前发布到 2.0.1。）
+这些改动都写在 [CHANGELOG](https://github.com/halcyon6669/dsh-db-mcp/blob/main/CHANGELOG.md) 里，2.0 的那两条收在 `Behavior changes` 一节——升级前看一眼就够了。版本状态：npm 上目前是 2.0.1，本文写的 3.0 改动在 `main` 分支上。
 
 ## 七、值不值得用
 

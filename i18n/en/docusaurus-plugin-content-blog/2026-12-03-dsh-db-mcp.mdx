@@ -10,6 +10,10 @@ Nearly every "database MCP" looks the same: connect to the database, then hand t
 
 {/* truncate */}
 
+The left half is what you do in the panel; the right half is what happens in the conversation once a source exists. That path is the whole argument of this plugin.
+
+![From a DBeaver connection to an answer in the conversation](https://raw.githubusercontent.com/halcyon6669/dsh-db-mcp/main/asset/usage-guide.en.png)
+
 ## 1. The setup you no longer do
 
 The first design decision in this plugin has nothing to do with agents. It has to do with being lazy.
@@ -89,15 +93,17 @@ The panel draws that walk as a graph: one depth per lane, left to right; one box
 
 One deliberate asymmetry: widening permissions in the panel needs a typed word, and only the path where a human is sitting in front of the panel may skip a connection retry cooldown. An agent calling the same tool cannot take that shortcut. It can do the job, but it cannot open the gate for you.
 
-## 6. Three 3.0 changes worth knowing
+## 6. What changes before you upgrade
 
-If you are upgrading from 1.x:
+Coming from 1.x, these change what you — or your scripts — see:
 
-1. **There is no default source any more.** With several configured, a call that names none is refused and the agent is told to ask which one; it may only be omitted when exactly one source exists.
-2. **`list_relations` and `describe_table.foreignKeys` are gone.** Relations have one home now — `list_edges`, with state, counts and cost — instead of two sources of truth.
-3. **`confirm_slow` is a list, not a boolean.** A bare `true` used to approve a whole-database scan; now only the edges you name are approved.
+1. **2.0: no default source any more.** With several configured, a call that names none is refused and the agent is told to ask which one; it may only be omitted when exactly one source exists. An old registry's `isDefault` flag is ignored rather than honoured.
+2. **2.0: `list_relations` and `describe_table.foreignKeys` are gone.** Relations have one home now — `list_edges`, with state, counts and cost — instead of two sources of truth.
+3. **2.0: `confirm_slow` is a list, not a boolean.** A bare `true` used to approve the whole walk; now only the edges you name are approved.
+4. **3.0: the command line is down to five commands.** `add`, `list`, `edit`, `remove`, `test`, `import`, `allow-write`, `read-only`, `allow-ddl` and `audit` are gone — those things happen in the panel, so there is one copy of the rules. An old script gets `unknown command: <word>`, exit 2, and no file is written.
+5. **3.0: a table name in several schemas is now a question, not a guess.** The four structure readers resolve "named schema → the source's pinned schema → the one schema that has it"; when two hold the name the call is refused and lists them.
 
-All of these are listed under `Behavior changes` in the [CHANGELOG](https://github.com/halcyon6669/dsh-db-mcp/blob/main/CHANGELOG.md) — one read before upgrading is enough. (This post describes the 3.0 line on `main`; npm currently publishes 2.0.1.)
+All of it is in the [CHANGELOG](https://github.com/halcyon6669/dsh-db-mcp/blob/main/CHANGELOG.md), with the 2.0 items collected under `Behavior changes` — one read before upgrading is enough. Status: npm currently publishes 2.0.1; the 3.0 changes described here are on `main`.
 
 ## 7. Is it worth using?
 
